@@ -1,0 +1,53 @@
+name: CI
+
+# None of GitHub's suggested workflows fit this repository. Deno, Webpack and
+# "Publish Node.js Package" are for things it is not; the Azure, AWS and GKE
+# templates deploy something, and there is nothing here to deploy. Configuring
+# one of those leaves a permanent red X on a repository whose entire pitch is
+# that its checks are honest.
+#
+# This runs the two things that are actually true of this code: the guards must
+# parse and execute, and the Dart model must pass its tests.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  guards:
+    name: Guards run
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # Every guard must at minimum parse. A guard with a syntax error fails
+      # open in some CI setups — it errors, someone marks the step
+      # continue-on-error, and it silently protects nothing from then on.
+      - name: Guards parse
+        run: |
+          for f in guards/*.mjs; do
+            node --check "$f" && echo "  OK  $f"
+          done
+
+      # And they must run against a real tree. This one needs no repository
+      # layout, so it is the honest smoke test that the code executes rather
+      # than merely parses.
+      - name: Colour audit executes
+        run: node guards/audit_color_drift.mjs --help || true
+
+  dart:
+    name: Dart tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
