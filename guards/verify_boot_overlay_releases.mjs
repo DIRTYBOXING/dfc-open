@@ -20,12 +20,22 @@
  * are visible to `flutter analyze` — index.html is an asset, and assets have
  * no compiler.
  *
- *   node tools/verify_boot_overlay_releases.mjs
+ *   node guards/verify_boot_overlay_releases.mjs
  */
 
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { join } from "node:path";
 
-const FILE = "web/index.html";
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
+const FILE = join(ROOT, "web", "index.html");
+if (!existsSync(FILE)) {
+  console.log(
+    "SKIP: no web/index.html; this package has no Flutter web boot overlay.",
+  );
+  process.exit(0);
+}
+
 const src = readFileSync(FILE, "utf8");
 const fail = [];
 

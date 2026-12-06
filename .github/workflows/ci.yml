@@ -34,11 +34,12 @@ jobs:
             node --check "$f" && echo "  OK  $f"
           done
 
-      # And they must run against a real tree. This one needs no repository
-      # layout, so it is the honest smoke test that the code executes rather
-      # than merely parses.
-      - name: Colour audit executes
-        run: node guards/audit_color_drift.mjs --help || true
+      - name: Guards run
+        run: |
+          node guards/verify_boot_overlay_releases.mjs
+          node guards/audit_color_drift.mjs --check
+          node guards/verify_no_content_generators.mjs
+          node guards/verify_license_matches_project.mjs
 
   dart:
     name: Dart tests

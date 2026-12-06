@@ -31,9 +31,9 @@
  *             these needs eyes on the running app.
  *
  * Usage:
- *   node tools/audit_color_drift.mjs            # report only
- *   node tools/audit_color_drift.mjs --fix      # apply EXACT + NEAR
- *   node tools/audit_color_drift.mjs --check    # exit 1 if any EXACT remain
+ *   node guards/audit_color_drift.mjs            # report only
+ *   node guards/audit_color_drift.mjs --fix      # apply EXACT + NEAR
+ *   node guards/audit_color_drift.mjs --check    # exit 1 if any EXACT remain
  *
  * --check is the CI form: it fails only on EXACT duplicates, which are never
  * defensible, so the build can enforce "do not re-add a literal that already
@@ -43,10 +43,11 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = process.cwd();
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const LIB = join(ROOT, "lib");
-const TOKENS_FILE = join(LIB, "core", "theme", "app_colors.dart");
+const TOKENS_FILE = join(LIB, "colors.dart");
 
 /** Per-channel distance below which a literal is treated as drift, not intent. */
 const THRESHOLD = 10;
@@ -56,9 +57,7 @@ const THRESHOLD = 10;
  * rewriting them would be circular.
  */
 const TOKEN_SOURCES = [
-  "lib/core/theme/",
-  "lib/ui/dfc_theme.dart",
-  "lib/theme.dart",
+  "lib/colors.dart",
 ];
 
 /**
@@ -94,7 +93,16 @@ const SKIP_DIRS = new Set(["imported_dfc_app", "root_strays"]);
  */
 const LITERAL = /(?:const\s+)?Color\(0x([0-9A-Fa-f]{8})\)/g;
 
-const IMPORT = "import 'package:datafightcentral/core/theme/app_colors.dart';";
+const IMPORT = "import 'package:dfc_open/colors.dart';";
+
+if (process.argv.includes("--help") || process.argv.includes("-h")) {
+  console.log(
+    "Usage: node guards/audit_color_drift.mjs [--check | --fix]\n" +
+      "  --check  Exit nonzero when exact token duplicates are found.\n" +
+      "  --fix    Replace exact and near-token literals.",
+  );
+  process.exit(0);
+}
 
 function walk(dir, out = []) {
   for (const entry of readdirSync(dir)) {

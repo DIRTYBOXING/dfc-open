@@ -10,9 +10,8 @@ somebody else.
 ## Why these files
 
 Every guard here exists because the bug it prevents actually shipped, to
-production, on a live site. Each one is a few lines of Node with no
-dependencies, and each is verified in both directions: it passes the fixed
-code, and it fails the bug reintroduced.
+production, on a live site. The guards are dependency-free Node scripts, and
+CI parses and executes each one against this repository.
 
 ### `guards/verify_boot_overlay_releases.mjs`
 
@@ -36,7 +35,8 @@ is who opens a link somebody sends them.
 
 The guard asserts the lock is scoped to a class, that something removes it,
 that the removal is not behind an early return, and that a timeout fallback
-still exists.
+still exists. It skips cleanly when `web/index.html` is absent, as it is in
+this package.
 
 ### `guards/audit_color_drift.mjs`
 
@@ -55,16 +55,10 @@ are reported and left alone.
 Fails the build if anything can start an automated content generator. Written
 after one fabricated 239 posts and events under real promoters' names.
 
-### `guards/verify_license_is_proprietary.mjs`
+### `guards/verify_license_matches_project.mjs`
 
-Checks a repository cannot be read as permissively licensed — and checks for
-permissive *phrasing*, not just a permissive licence. That is the real failure
-mode: a `LICENSE` file was corrected to proprietary, but a note at the foot
-explaining that it *used* to be MIT quoted the MIT grant, and the licence
-scanner matched it. The repository page displayed "MIT License" above a file
-whose first operative sentence was "NO LICENCE IS GRANTED".
-
-A scanner cannot tell an explanation of a licence from a licence.
+Checks that the project manifest identifies this package and keeps it
+unpublished, and that the root `LICENSE` is Apache License 2.0.
 
 ### `lib/dfc_disciplines.dart`
 
@@ -88,9 +82,12 @@ node guards/audit_color_drift.mjs --fix      # apply the unambiguous ones
 node guards/audit_color_drift.mjs --check    # CI: fail on exact duplicates only
 ```
 
-Paths are assumed relative to a repository root — `web/index.html` for the boot
-guard, `lib/` and `lib/core/theme/app_colors.dart` for the colour audit. Adjust
-the constants at the top of each file.
+The guards locate the repository from their own file paths. The boot-overlay
+guard reports a skip when `web/index.html` is absent, as it is in this package.
+The colour audit reads tokens from `lib/colors.dart`.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local checks and [SECURITY.md](SECURITY.md)
+for vulnerability reporting.
 
 ## The idea behind all of it
 
@@ -106,9 +103,8 @@ permanently.
 
 ## Contributing
 
-Issues and pull requests are welcome, particularly new guards in the same
-spirit: a real bug that shipped, a check that would have caught it, and proof
-it fails when the bug comes back.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md)
+for local validation steps.
 
 ## Licence
 
