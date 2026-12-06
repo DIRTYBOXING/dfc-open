@@ -38,6 +38,18 @@ that the removal is not behind an early return, and that a timeout fallback
 still exists. It skips cleanly when `web/index.html` is absent, as it is in
 this package.
 
+A failure looks like this — real output from running the guard on a scratch
+copy of this repository with the shipped bug reintroduced:
+
+```text
+FAIL: /path/to/web/index.html can trap a visitor behind the boot screen.
+
+  - `html, body { overflow: hidden }` is unconditional. A visitor whose first-frame event never fires can never scroll. Scope it to html.dfc-booting.
+  - Nothing removes the dfc-booting class, so the scroll lock is permanent.
+  - handOff() never removes the dfc-booting class.
+  - No timeout fallback calling handOff. If flutter-first-frame never fires, the overlay is permanent.
+```
+
 ### `guards/audit_color_drift.mjs`
 
 Sorts every `Color(0x…)` literal into three buckets against your design tokens:
@@ -50,15 +62,65 @@ the Facebook share button, because `#1877F2` is Facebook's blue and nothing
 else. Third-party brand colours, generated art palettes and deliberate tints
 are reported and left alone.
 
+A failure looks like this — real output from `--check` on a scratch copy
+containing one literal that duplicates the `brandRed` token and one protected
+Facebook blue:
+
+```text
+EXACT  —  1 distinct, 1 uses
+     1  FFE23B30 -> brandRed
+
+NEAR  —  0 distinct, 0 uses
+
+KEEP  —  1 distinct, 1 uses
+     1  FF1877F2 -> Facebook
+
+FAIL: 1 literals duplicate a token that already has a name. Use the token.
+```
+
 ### `guards/verify_no_content_generators.mjs`
 
 Fails the build if anything can start an automated content generator. Written
 after one fabricated 239 posts and events under real promoters' names.
 
+A failure looks like this — real output from a scratch copy where a refactor
+restored one harmless-looking call:
+
+```text
+CONTENT GENERATOR IS BOOTED - build failed
+
+  lib/scratch_coordinator.dart:3
+      bootSwarm();
+
+A generator writing to posts, events or stories puts fabricated content in
+front of the public under the names of real companies. It produced 123 of
+125 posts and 31 of 38 events before it was stopped.
+
+If you genuinely need generated content, write it to a collection nothing
+renders, stamp every document with source, and never let it reach the
+collections the app reads.
+```
+
 ### `guards/verify_license_matches_project.mjs`
 
 Checks that the project manifest identifies this package and keeps it
 unpublished, and that the root `LICENSE` is Apache License 2.0.
+
+The plain-English example of the bug it prevents: a downstream project copies
+this package, renames it in `pubspec.yaml` so it can be published under another
+name — and keeps `publish_to: none` and the Apache-2.0 `LICENSE` as they are, or
+swaps the licence without checking the manifest. Anyone using the fork now
+disagrees about what they are allowed to do with the code. The guard fails the
+build the moment manifest and licence stop describing the same package.
+
+A failure looks like this — real output from a scratch copy whose `pubspec.yaml`
+was renamed to `dfc_open_fork`:
+
+```text
+FAIL: project license metadata is inconsistent.
+
+  - pubspec.yaml must declare the dfc_open package.
+```
 
 ### `lib/dfc_disciplines.dart`
 
