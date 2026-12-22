@@ -1,11 +1,32 @@
+![DataFight Central. Free checks that stop bad bugs going live.](docs/banner.png)
+
 # DFC Open
 
-Build guards and a small piece of domain modelling, extracted from
-[Data Fight Central](https://www.datafightcentral.com) — an Australian combat
-sports platform.
+**Free checks that stop bad bugs before your users find them.**
 
-The platform itself is closed. This repository is the part that is useful to
-somebody else.
+[![CI](https://github.com/DIRTYBOXING/dfc-open/actions/workflows/ci.yml/badge.svg)](https://github.com/DIRTYBOXING/dfc-open/actions/workflows/ci.yml)
+[![Licence: Apache 2.0](https://img.shields.io/badge/licence-Apache%202.0-FF9D2F)](LICENSE)
+
+Every check here exists because the bug it catches really went live once. No dependencies. Free for anyone, including businesses.
+
+| Check | The bug it stops |
+|---|---|
+| **Boot overlay** | Your loading screen fades, but phones can never scroll again |
+| **Colour drift** | 79 slightly different blacks across one app |
+| **Content generators** | Fake posts going out under real people's names |
+| **Licence match** | Your licence and your project saying different things |
+
+**Try it in one minute** (Node 20+):
+
+```bash
+git clone https://github.com/DIRTYBOXING/dfc-open.git
+cd dfc-open
+node guards/audit_color_drift.mjs
+```
+
+**New to open source?** Start with a [good first issue](https://github.com/DIRTYBOXING/dfc-open/labels/good%20first%20issue). **Did it save you a bug?** [Sponsor the work](https://github.com/sponsors/DIRTYBOXING).
+
+From **DataFight Central**, Heath Ewart's tech name. These checks were built while making [Fight Central](https://www.datafightcentral.com), an Australian combat sports platform. The platform is closed. This is the part that's useful to everyone.
 
 ## Why these files
 
